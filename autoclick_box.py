@@ -32,6 +32,13 @@ for task in tasks:
     task["next_run"] = time.time() + random_delay(task["interval"])
 
 paused = False
+human_break = False
+
+# Run for 3-5 minutes
+next_break_time = time.time() + random.uniform(180, 300)
+
+# Break lasts 30-120 seconds
+break_end_time = 0
 
 print("Started.")
 print("Press F8 to pause/resume.")
@@ -69,7 +76,34 @@ try:
             print("Paused" if paused else "Resumed")
             time.sleep(0.5)
 
-        if not paused:
+        now = time.time()
+
+        # Start a random break
+        if not human_break and now >= next_break_time:
+            human_break = True
+
+            break_duration = random.uniform(30, 120)
+            break_end_time = now + break_duration
+
+            print(
+                f"[{time.strftime('%H:%M:%S')}] "
+                f"Taking a break for {break_duration:.0f} seconds"
+            )
+
+        # End the break
+        if human_break and now >= break_end_time:
+            human_break = False
+
+            next_run_duration = random.uniform(180, 300)
+            next_break_time = now + next_run_duration
+
+            print(
+                f"[{time.strftime('%H:%M:%S')}] "
+                f"Back to work for {next_run_duration:.0f} seconds"
+            )
+
+
+        if not paused and not human_break:
             now = time.time()
 
             random.shuffle(tasks)
