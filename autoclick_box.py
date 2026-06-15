@@ -9,23 +9,15 @@ pyautogui.PAUSE = 0.05
 RUN_TIME_RANGE = (180, 300)      # 3-5 minutes
 BREAK_TIME_RANGE = (30, 120)    # 30-120 seconds
 
-tasks = [
-    {
-        "name": "Button 1",
-        "area": {"left": 470, "right": 640, "top": 505, "bottom": 570},
-        "interval": 10
-    },
-    {
-        "name": "Button 2",
-        "area": {"left": 470, "right": 640, "top": 505, "bottom": 570},
-        "interval": 30
-    },
-    {
-        "name": "Button 3",
-        "area": {"left": 470, "right": 640, "top": 505, "bottom": 570},
-        "interval": 50
-    },
-]
+CLICK_AREA = {
+    "left": 470,
+    "right": 640,
+    "top": 505,
+    "bottom": 570
+}
+
+CLICK_INTERVALS = [10, 30, 50]
+
 
 def random_range(seconds_range):
     return random.uniform(seconds_range[0], seconds_range[1])
@@ -33,6 +25,14 @@ def random_range(seconds_range):
 def random_delay(base, percent=0.35):
     offset = base * percent
     return random.uniform(base - offset, base + offset)
+
+tasks = [
+    {
+        "interval": interval,
+        "next_run": time.time() + random_delay(interval)
+    }
+    for interval in CLICK_INTERVALS
+]
 
 for task in tasks:
     task["next_run"] = time.time() + random_delay(task["interval"])
@@ -110,7 +110,7 @@ try:
 
             for task in tasks:
                 if now >= task["next_run"]:
-                    x, y = human_click_area(task["area"])
+                    x, y = human_click_area(CLICK_AREA)
                     print(
                         f"[{time.strftime('%H:%M:%S')}] "
                         f"Clicked at X={x}, Y={y}"
